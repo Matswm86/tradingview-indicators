@@ -1,6 +1,16 @@
 # TradingView Indicators
 
-Pine Script v6 indicators for intraday futures, built and tested on MNQ (Micro E-mini Nasdaq-100).
+Six free Pine Script v6 indicators for intraday futures traders, built and tested on MNQ (Micro E-mini Nasdaq-100). Each one is a single `.pine` file that draws levels, signals or a panel on a TradingView chart. They are indicators, not strategies, so none of them places an order.
+
+![LiqSweep+iFVG on MNQ 1m](assets/liqsweep-ifvg-mnq-1m.png)
+
+LiqSweep+iFVG on a 1-minute MNQ chart: RAID labels mark session highs and lows being taken, and iFVG LONG and SHORT labels mark the inverted-gap entries that follow.
+
+## Download
+
+Each indicator is one file in this repository. Open the `.pine` file, paste it into the TradingView Pine Editor and add it to your chart.
+
+## What it does
 
 | Indicator | File | Idea |
 |---|---|---|
@@ -10,6 +20,14 @@ Pine Script v6 indicators for intraday futures, built and tested on MNQ (Micro E
 | Po3 4H | `Po3_4H.pine` | The 10:00 New York 4H candle read on the 1m chart as accumulation, manipulation, distribution |
 | Trend Hub | `Trend_Hub.pine` | Qualified-trend and momentum read across three timeframes |
 | Session Pulse | `Session_Pulse.pine` | Volume, range and price efficiency against the same clock minute on earlier days, read as a market state (v2) |
+
+## How it works
+
+Each file is a Pine Script v6 `indicator()` that TradingView runs on the chart you add it to: Session Pulse sits in its own pane and the other five draw on the price chart. Between them they build on session highs and lows for New York, London and Asia, session VWAP, fair value gaps, a volume and range baseline for the same clock minute on earlier days, and higher-timeframe reads. Intended chart timeframes, where a file states one: EMA x VWAP Engulfing 5 minutes and up, Liquidity Map and Session Pulse 1 to 15 minutes, Po3 4H 1 to 5 minutes, and LiqSweep+iFVG is sized for 1 minute.
+
+## Status
+
+Six indicators; Liquidity Map is at v1.7.3 and Session Pulse at v2. Not done yet: the EMA x VWAP Engulfing session-volume gate ships off until its floor is measured against a real dead day, and Po3 4H's built-in CPI and FOMC dates run only to December 2026.
 
 ## More advanced indicators
 
@@ -54,8 +72,6 @@ signal looks thin instead of looking exactly like a strong one.
   session, so a quiet chart tells you which number is too tight.
 
 ## LiqSweep+iFVG
-
-![LiqSweep+iFVG on MNQ 1m](assets/liqsweep-ifvg-mnq-1m.png)
 
 Session-liquidity raid into inverted-FVG reversal.
 
@@ -112,8 +128,10 @@ opens at 10:00 New York (optionally 14:00), and reads it on the 1-minute chart a
   gap, which prints the 4H candle's wick. The gap's timeframe grades the setup: 15m or 1H = A,
   5m = B, 1m = C.
 - **Entry**: order-flow confirmation, a 1m gap against the trade inverted (or a change in state of
-  delivery), then a new 1m gap respected. Stop at the manipulation extreme, target at the box's
-  other edge when that is at least 1R away, else 1R with a break-even mark.
+  delivery), then a new 1m gap respected. In the default Auto mode a gap inverted within 2 bars of
+  the extreme enters right there without waiting for the respected gap. Stop at the manipulation
+  extreme, target at the box's other edge when that is at least 1R away, else 1R with a break-even
+  mark.
 - **Days and setups it stands aside from**: the trading day before CPI or FOMC, FOMC day, optional
   Mondays and your own dates; a manipulation too deep without a gap, the far side of the box taken
   first, a close through the nearest 15m/1H gap, and 10:00 entries held until 11:00 after a big
